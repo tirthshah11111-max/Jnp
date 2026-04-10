@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0a0f1e"/>
+<title>Jalna Newspaper Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0a0f1e;--surface:#111827;--surface2:#0d1526;--border:#1e2d4a;--text:#e2e8f0;--muted:#64748b;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px}
+.login-icon{width:90px;height:90px;border-radius:20px;background:white;display:flex;align-items:center;justify-content:center;font-size:52px;margin-bottom:16px;box-shadow:0 8px 32px rgba(59,130,246,0.3)}
+.login-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;text-align:center;margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:6px}
+.login-card{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;margin-top:20px}
+.role-toggle{display:flex;gap:8px;margin-bottom:20px}
+.role-btn{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s}
+.role-btn.active{background:var(--blue);color:white;border-color:var(--blue)}
+
+/* HEADER */
+.header{background:var(--surface2);border-bottom:1px solid var(--border);padding:11px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.h-icon{font-size:26px}
+.h-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:800}
+.h-title span{color:var(--blue)}
+.h-sub{font-size:9px;color:var(--muted)}
+.h-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.logout-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface2);border-top:1px solid var(--border);display:flex;z-index:100}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;border:none;background:none;cursor:pointer;gap:2px}
+.nav-btn .ni{font-size:18px;transition:transform .2s}
+.nav-btn .nl{font-size:8px;font-weight:700;color:var(--muted);font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.nav-btn.active .nl{color:var(--blue)}
+.nav-btn.active .ni{transform:scale(1.2)}
+
+/* APP SCREENS */
+.app-screen{display:none}
+.app-screen.active{display:block;padding-bottom:80px}
+.page{display:none;padding:14px}
+.page.active{display:block}
+.page-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;margin-bottom:3px}
+.page-sub{font-size:11px;color:var(--muted);margin-bottom:14px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.card-title{font-weight:700;font-size:13px;color:var(--text);margin-bottom:12px}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.s-blue::before{background:linear-gradient(90deg,#3b82f6,#06b6d4)}
+.s-green::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.s-amber::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.s-red::before{background:linear-gradient(90deg,#ef4444,#f87171)}
+.s-label{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.s-val{font-size:17px;font-weight:800}
+.s-desc{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* FORM */
+.fl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.fg{margin-bottom:10px}
+.ifield{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;appearance:none;-webkit-appearance:none}
+.ifield:focus{border-color:var(--blue);outline:none}
+select.ifield{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* BUTTONS */
+.btn-p{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white;border:none;border-radius:10px;padding:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;width:100%;transition:all .2s}
+.btn-p:active{transform:scale(.98)}
+.btn-sm{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-danger{background:#1a0a0a;color:var(--red);border:1px solid #3a1515;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:11px;font-family:'DM Sans',sans-serif;font-weight:600}
+.btn-green{background:#0a1f0a;color:var(--green);border:1px solid #14532d;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:300px}
+th{text-align:left;padding:8px 9px;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 9px;font-size:13px;border-bottom:1px solid var(--surface2)}
+tr:last-child td{border-bottom:none}
+
+/* PENDING BAR */
+.pending-bar{background:linear-gradient(135deg,#300a0a,#1a0505);border:1px solid #7f1d1d;border-radius:14px;padding:16px;margin-bottom:12px}
+.pb-label{font-size:10px;font-weight:700;color:#f87171;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.pb-amt{font-size:30px;font-weight:800;color:var(--red)}
+.pb-sub{font-size:11px;color:#f87171;margin-top:3px}
+
+/* PAPER ASSIGN ROW */
+.pa-row{display:flex;align-items:flex-start;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--surface2)}
+.pa-row:last-child{border-bottom:none}
+.pa-name{font-weight:700;font-size:14px}
+.pa-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.pa-hist{font-size:10px;color:var(--amber);margin-top:3px}
+.pa-right{text-align:right;flex-shrink:0;margin-left:12px}
+.pa-qty-val{font-size:18px;font-weight:800;color:var(--blue)}
+.pa-qty-sub{font-size:10px;color:var(--muted)}
+
+/* WORKER LIST */
+.w-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface2)}
+.w-item:last-child{border-bottom:none}
+.w-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.w-name{font-weight:700;font-size:13px}
+.w-id{font-size:11px;color:var(--muted)}
+.w-pend{margin-left:auto;text-align:right}
+.w-pamt{font-size:13px;font-weight:800;color:var(--red)}
+.w-plbl{font-size:9px;color:var(--muted)}
+
+/* CHAT */
+.chat-area{height:300px;overflow-y:auto;padding:10px;background:var(--surface2);border-radius:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.msg-bubble{max-width:80%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.4}
+.msg-admin{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white;border-radius:14px 14px 4px 14px;align-self:flex-end}
+.msg-worker{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:14px 14px 14px 4px;align-self:flex-start}
+.msg-time{font-size:9px;color:var(--muted);margin-top:2px}
+.msg-row{display:flex;gap:8px}
+.msg-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif}
+.msg-input:focus{outline:none;border-color:var(--blue)}
+.msg-send{background:var(--blue);border:none;border-radius:10px;padding:10px 14px;color:white;font-size:16px;cursor:pointer}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;width:100%;max-width:360px}
+
+/* NOTIF */
+.notif{position:fixed;top:16px;left:16px;right:16px;padding:12px 16px;border-radius:12px;font-weight:700;font-size:13px;z-index:9999;text-align:center;animation:fadeIn .3s ease;display:none}
+.notif.show{display:block}
+.notif-s{background:#064e3b;border:1px solid #10b981;color:#34d399}
+.notif-e{background:#450a0a;border:1px solid #ef4444;color:#f87171}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+.empty{text-align:center;padding:28px 0;color:var(--muted);font-size:12px;line-height:1.8}
+.month-bar{display:flex;gap:8px;margin-bottom:12px}
+.month-bar .fg{margin-bottom:0;flex:1}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;margin-right:4px;animation:syncpulse 2s infinite}
+@keyframes syncpulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+<div id="loading-screen" style="position:fixed;inset:0;background:#0a0f1e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999">
+  <div style="width:44px;height:44px;border:3px solid #1e2d4a;border-top-color:#3b82f6;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:16px"></div>
+  <div style="font-size:13px;color:#64748b" id="loading-txt">Connecting to server...</div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}.sync-dot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;margin-right:4px;animation:syncpulse 2s infinite}
+@keyframes syncpulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+<div class="notif" id="notif"></div>
+
+<!-- ══════════════════ LOGIN ══════════════════ -->
+<div id="login-screen">
+  <div class="login-icon">📰</div>
+  <div class="login-title">Jalna Newspaper Agency</div>
+  <div class="login-sub">Gunjan Shah</div>
+  <div class="login-sub">Commission Management System</div>
+  <div class="login-card">
+    <div class="role-toggle">
+      <button class="role-btn active" id="role-admin" onclick="switchRole('admin')">👔 Admin</button>
+      <button class="role-btn" id="role-worker" onclick="switchRole('worker')">👷 Worker</button>
+    </div>
+    <div class="fg"><div class="fl">Username</div><input class="ifield" id="login-user" placeholder="admin"/></div>
+    <div class="fg" style="margin-bottom:16px"><div class="fl">Password</div><input class="ifield" type="password" id="login-pass" placeholder="Password" onkeypress="if(event.key==='Enter')doLogin()"/></div>
+    <button class="btn-p" onclick="doLogin()">Login →</button>
+  </div>
+  <div style="font-size:11px;color:var(--muted);margin-top:14px;text-align:center">Default admin: admin / admin123</div>
+</div>
+
+<!-- ══════════════════ ADMIN APP ══════════════════ -->
+<div id="admin-app" class="app-screen">
+  <div class="header">
+    <div class="h-icon">📰</div>
+    <div><div class="h-title">Jalna <span>Agency</span></div><div class="h-sub"><span class="sync-dot"></span>Live Sync</div></div>
+    <div class="h-right">
+      <span class="badge" id="a-wbadge" style="background:#0f2040;color:#3b82f6;border:1px solid #1e3a6e">0 Workers</span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="a-dashboard">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub" id="a-dash-sub">Monthly overview</div>
+    <div class="month-bar">
+      <div class="fg"><div class="fl">Month</div><select class="ifield" id="a-dash-month" onchange="renderAdminDash()"></select></div>
+      <div class="fg"><div class="fl">Year</div><select class="ifield" id="a-dash-year" onchange="renderAdminDash()"></select></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card s-blue"><div class="s-label">Total Revenue</div><div class="s-val" id="a-s-rev" style="color:var(--blue)">₹0</div><div class="s-desc">All workers</div></div>
+      <div class="stat-card s-amber"><div class="s-label">Commission Out</div><div class="s-val" id="a-s-comm" style="color:var(--amber)">₹0</div><div class="s-desc">Workers earned</div></div>
+      <div class="stat-card s-green"><div class="s-label">Should Receive</div><div class="s-val" id="a-s-dep" style="color:var(--green)">₹0</div><div class="s-desc">This month</div></div>
+      <div class="stat-card s-red"><div class="s-label">Total Pending</div><div class="s-val" id="a-s-pend" style="color:var(--red)">₹0</div><div class="s-desc">All workers</div></div>
+    </div>
+    <div class="card"><div class="card-title">Workers Overview</div><div id="a-worker-list"><div class="empty">No data yet.</div></div></div>
+  </div>
+
+  <!-- ASSIGN -->
+  <div class="page" id="a-assign">
+    <div class="page-title">Assignments</div>
+    <div class="page-sub">Set & edit monthly paper quantities per worker</div>
+    <div class="card">
+      <div class="fg"><div class="fl">Worker</div><select class="ifield" id="assign-worker" onchange="renderAssignPapers()"><option value="">— Select Worker —</option></select></div>
+      <div class="row2">
+        <div class="fg"><div class="fl">Month</div><select class="ifield" id="assign-month" onchange="renderAssignPapers()"></select></div>
+        <div class="fg"><div class="fl">Year</div><select class="ifield" id="assign-year" onchange="renderAssignPapers()"></select></div>
+      </div>
+    </div>
+    <div id="assign-papers-container"></div>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div class="page" id="a-payments">
+    <div class="page-title">Payments</div>
+    <div class="page-sub">Record payments received from workers</div>
+    <div class="card">
+      <div class="card-title">Record Payment</div>
+      <div class="fg"><div class="fl">Worker</div><select class="ifield" id="pay-worker"><option value="">— Select Worker —</option></select></div>
+      <div class="row2">
+        <div class="fg"><div class="fl">Amount (₹)</div><input class="ifield" type="number" id="pay-amount" placeholder="5000" inputmode="numeric"/></div>
+        <div class="fg"><div class="fl">Date</div><input class="ifield" type="date" id="pay-date"/></div>
+      </div>
+      <div class="fg"><div class="fl">Note (optional)</div><input class="ifield" id="pay-note" placeholder="Cash payment"/></div>
+      <button class="btn-p" onclick="addPayment()">+ Record Payment</button>
+    </div>
+    <div class="card"><div class="card-title">Payment History</div>
+      <div class="tw"><table><thead><tr><th>Date</th><th>Worker</th><th>Amount</th><th>Note</th></tr></thead><tbody id="pay-history"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="page" id="a-messages">
+    <div class="page-title">Messages</div>
+    <div class="page-sub">Chat with your workers</div>
+    <div class="fg"><div class="fl">Select Worker</div><select class="ifield" id="msg-worker-sel" onchange="listenAdminChat()"><option value="">— Select Worker —</option></select></div>
+    <div id="admin-chat-wrap" style="display:none">
+      <div class="chat-area" id="admin-chat-msgs"></div>
+      <div class="msg-row">
+        <input class="msg-input" id="admin-msg-in" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendAdminMsg()"/>
+        <button class="msg-send" onclick="sendAdminMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="a-settings">
+    <div class="page-title">Settings</div>
+    <div class="page-sub">Manage workers, newspapers & invoices</div>
+    <div class="card">
+      <div class="card-title">Add Worker</div>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="fg"><div class="fl">Worker ID</div><input class="ifield" id="sw-id" placeholder="W101"/></div>
+        <div class="fg"><div class="fl">Full Name</div><input class="ifield" id="sw-name" placeholder="Ahmed Khan"/></div>
+      </div>
+      <div class="fg"><div class="fl">Login Password</div><input class="ifield" id="sw-pass" placeholder="Worker's password"/></div>
+      <button class="btn-p" onclick="addWorker()">+ Add Worker</button>
+    </div>
+    <div class="card"><div class="card-title">Workers List</div><div id="settings-workers"></div></div>
+    <div class="card">
+      <div class="card-title">Add Newspaper</div>
+      <div class="fg"><div class="fl">Newspaper Name</div><input class="ifield" id="sp-name" placeholder="e.g. Dawn, Jang, Express"/></div>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="fg"><div class="fl">Price/Copy (₹)</div><input class="ifield" type="number" id="sp-price" placeholder="8" inputmode="decimal"/></div>
+        <div class="fg"><div class="fl">Commission %</div><input class="ifield" type="number" id="sp-comm" placeholder="10" inputmode="decimal"/></div>
+      </div>
+      <button class="btn-p" onclick="addNewspaper()">+ Add Newspaper</button>
+    </div>
+    <div class="card"><div class="card-title">Newspapers List</div><div id="settings-papers"></div></div>
+    <div class="card">
+      <div class="card-title">📄 Generate Invoice PDF</div>
+      <div class="fg"><div class="fl">Worker</div><select class="ifield" id="inv-worker"><option value="">— Select Worker —</option></select></div>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="fg"><div class="fl">Month</div><select class="ifield" id="inv-month"></select></div>
+        <div class="fg"><div class="fl">Year</div><select class="ifield" id="inv-year"></select></div>
+      </div>
+      <button class="btn-p" onclick="generateInvoice()">📄 Download Invoice PDF</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Change Admin Password</div>
+      <div class="fg"><div class="fl">New Password</div><input class="ifield" type="password" id="new-admin-pass" placeholder="Enter new password"/></div>
+      <button class="btn-p" onclick="changeAdminPass()">Update Password</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="adminNav('a-dashboard',this)"><span class="ni">📊</span><span class="nl">Dashboard</span></button>
+    <button class="nav-btn" onclick="adminNav('a-assign',this)"><span class="ni">📋</span><span class="nl">Assign</span></button>
+    <button class="nav-btn" onclick="adminNav('a-payments',this)"><span class="ni">💰</span><span class="nl">Payments</span></button>
+    <button class="nav-btn" onclick="adminNav('a-messages',this)"><span class="ni">💬</span><span class="nl" id="a-msg-nl">Messages</span></button>
+    <button class="nav-btn" onclick="adminNav('a-settings',this)"><span class="ni">⚙️</span><span class="nl">Settings</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════ WORKER APP ══════════════════ -->
+<div id="worker-app" class="app-screen">
+  <div class="header">
+    <div class="h-icon">📰</div>
+    <div><div class="h-title">Jalna <span>Agency</span></div><div class="h-sub" id="w-header-sub">Worker</div></div>
+    <div class="h-right"><button class="logout-btn" onclick="doLogout()">Logout</button></div>
+  </div>
+
+  <!-- MY ACCOUNT -->
+  <div class="page active" id="w-account">
+    <div class="page-title" id="w-acc-title">My Account</div>
+    <div class="page-sub">Your commission & payment summary</div>
+    <div class="pending-bar">
+      <div class="pb-label">Total Pending Payment</div>
+      <div class="pb-amt" id="w-pending-amt">₹0</div>
+      <div class="pb-sub" id="w-pending-sub">Amount you owe to agency</div>
+    </div>
+    <div class="month-bar">
+      <div class="fg"><div class="fl">Month</div><select class="ifield" id="w-month" onchange="renderWorkerAccount()"></select></div>
+      <div class="fg"><div class="fl">Year</div><select class="ifield" id="w-year" onchange="renderWorkerAccount()"></select></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card s-blue"><div class="s-label">Revenue</div><div class="s-val" id="w-s-rev" style="color:var(--blue)">₹0</div><div class="s-desc">This month</div></div>
+      <div class="stat-card s-amber"><div class="s-label">My Commission</div><div class="s-val" id="w-s-comm" style="color:var(--amber)">₹0</div><div class="s-desc">I earn</div></div>
+      <div class="stat-card s-green"><div class="s-label">Total Paid</div><div class="s-val" id="w-s-paid" style="color:var(--green)">₹0</div><div class="s-desc">All time</div></div>
+      <div class="stat-card s-red"><div class="s-label">To Deposit</div><div class="s-val" id="w-s-dep" style="color:var(--red)">₹0</div><div class="s-desc">This month</div></div>
+    </div>
+    <div class="card"><div class="card-title">Newspaper Breakdown</div><div id="w-paper-bd"></div></div>
+    <div class="card"><div class="card-title">Payment History</div><div id="w-pay-hist"></div></div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="page" id="w-messages">
+    <div class="page-title">Messages</div>
+    <div class="page-sub">Chat with admin</div>
+    <div class="chat-area" id="worker-chat-msgs"></div>
+    <div class="msg-row">
+      <input class="msg-input" id="worker-msg-in" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendWorkerMsg()"/>
+      <button class="msg-send" onclick="sendWorkerMsg()">➤</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="workerNav('w-account',this)"><span class="ni">📊</span><span class="nl">My Account</span></button>
+    <button class="nav-btn" onclick="workerNav('w-messages',this)"><span class="ni">💬</span><span class="nl" id="w-msg-nl">Messages</span></button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal-box">
+    <div class="card-title" id="modal-title">Set Quantity</div>
+    <div class="fg"><div class="fl">Copies Per Day</div><input class="ifield" type="number" id="modal-qty" placeholder="e.g. 100" inputmode="numeric"/></div>
+    <div id="modal-fd-row" style="display:none" class="fg">
+      <div class="fl">Effective From Day</div>
+      <input class="ifield" type="number" id="modal-fromday" placeholder="e.g. 15" min="1" max="31" inputmode="numeric"/>
+      <div style="font-size:11px;color:var(--amber);margin-top:4px">⚠️ Mid-month change — enter the day this new quantity starts from.</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn-p" style="flex:1" onclick="saveAssignment()">Save</button>
+      <button class="btn-sm" style="flex:1" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const NOW=new Date();
+
+// ── FIREBASE ─────────────────────────────────────────────────────────────────
+const firebaseConfig={
+  apiKey:"AIzaSyDNbqAk5HDYEjpv5-x82fsCwHR7t4rfa4Y",
+  authDomain:"jalna-erp.firebaseapp.com",
+  projectId:"jalna-erp",
+  storageBucket:"jalna-erp.firebasestorage.app",
+  messagingSenderId:"718943306440",
+  appId:"1:718943306440:web:f51929073e641642cedbfd"
+};
+
+let db;
+
+let S={adminPass:'admin123',workers:[],newspapers:[],assignments:[],payments:[],messages:[]};
+let CU=null;
+let MC=null;
+let chatUnsub=null;
+
+function showLoading(v,txt){
+  document.getElementById('loading-screen').style.display=v?'flex':'none';
+  if(txt)document.getElementById('loading-txt').textContent=txt;
+}
+
+async function fsSet(col,id,data){await db.collection(col).doc(id).set(data);}
+async function fsDel(col,id){await db.collection(col).doc(id).delete();}
+async function fsGetAll(col){
+  const snap=await db.collection(col).get();
+  return snap.docs.map(d=>({...d.data(),_id:d.id}));
+}
+
+async function loadAllData(){
+  showLoading(true,'Loading data...');
+  try{
+    const [cfg,workers,newspapers,assignments,payments]=await Promise.all([
+      db.collection('settings').doc('admin').get(),
+      fsGetAll('workers'),
+      fsGetAll('newspapers'),
+      fsGetAll('assignments'),
+      fsGetAll('payments'),
+    ]);
+    if(cfg.exists) S.adminPass=cfg.data().password||'admin123';
+    S.workers=workers;
+    S.newspapers=newspapers;
+    S.assignments=assignments;
+    S.payments=payments;
+  }catch(e){
+    notif('Connection error. Check internet.','e');
+    throw e;
+  }
+  showLoading(false);
+}
+
+
+
+// saveS replaced by Firebase writes
+// loadS replaced by Firebase reads
+
+// ── FORMAT ────────────────────────────────────────────────────────────────────
+function fmt(n){return'₹'+Math.round(n).toLocaleString('en-IN')}
+function fmtN(n){return n.toLocaleString('en-IN')}
+
+// ── CALCULATIONS ──────────────────────────────────────────────────────────────
+function getAssign(wid,pid,m,y){
+  return S.assignments.find(a=>a.workerId===wid&&a.paperId===pid&&a.month===m&&a.year===y);
+}
+
+function calcAssign(wid,pid,m,y){
+  const a=getAssign(wid,pid,m,y);
+  const p=S.newspapers.find(x=>x.id===pid);
+  if(!a||!p||!a.qtyHistory.length)return{copies:0,revenue:0,commission:0,deposit:0};
+  const dim=new Date(y,m+1,0).getDate();
+  const hist=[...a.qtyHistory].sort((x,z)=>x.fromDay-z.fromDay);
+  let copies=0;
+  for(let i=0;i<hist.length;i++){
+    const from=hist[i].fromDay;
+    const to=i<hist.length-1?hist[i+1].fromDay-1:dim;
+    copies+=(to-from+1)*hist[i].qty;
+  }
+  const revenue=copies*p.price;
+  const commission=revenue*p.commPct/100;
+  return{copies,revenue,commission,deposit:revenue-commission};
+}
+
+function calcMonth(wid,m,y){
+  let revenue=0,commission=0,deposit=0,copies=0;
+  const papers=[];
+  for(const p of S.newspapers){
+    const r=calcAssign(wid,p.id,m,y);
+    if(r.copies>0){revenue+=r.revenue;commission+=r.commission;deposit+=r.deposit;copies+=r.copies;papers.push({paper:p,...r});}
+  }
+  return{revenue,commission,deposit,copies,papers};
+}
+
+function calcAllTime(wid){
+  const seen=new Set();
+  for(const a of S.assignments.filter(x=>x.workerId===wid))seen.add(`${a.month}-${a.year}`);
+  let totalOwed=0;
+  for(const my of seen){const[m,y]=my.split('-').map(Number);totalOwed+=calcMonth(wid,m,y).deposit;}
+  const totalPaid=S.payments.filter(p=>p.workerId===wid).reduce((s,p)=>s+p.amount,0);
+  return{totalOwed,totalPaid,pending:totalOwed-totalPaid};
+}
+
+// ── NOTIF ─────────────────────────────────────────────────────────────────────
+function notif(msg,t='s'){const e=document.getElementById('notif');e.textContent=msg;e.className=`notif notif-${t} show`;setTimeout(()=>e.classList.remove('show'),2800);}
+
+// ── SELECTORS ─────────────────────────────────────────────────────────────────
+function initSel(mid,yid,cb){
+  const me=document.getElementById(mid),ye=document.getElementById(yid);
+  me.innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+  me.value=NOW.getMonth();
+  [2024,2025,2026,2027].forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;ye.appendChild(o);});
+  ye.value=NOW.getFullYear();
+  if(cb){me.onchange=cb;ye.onchange=cb;}
+}
+
+function populateSel(id,includeBlank=true){
+  const el=document.getElementById(id);
+  const cur=el.value;
+  el.innerHTML=(includeBlank?'<option value="">— Select Worker —</option>':'')+S.workers.map(w=>`<option value="${w.id}">${w.name} (${w.id})</option>`).join('');
+  if(cur)el.value=cur;
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+let loginRole='admin';
+function switchRole(r){
+  loginRole=r;
+  document.getElementById('role-admin').classList.toggle('active',r==='admin');
+  document.getElementById('role-worker').classList.toggle('active',r==='worker');
+  document.getElementById('login-user').placeholder=r==='admin'?'admin':'Worker ID (W001)';
+}
+
+async function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value.trim();
+  if(!u||!p)return notif('Enter username & password','e');
+  try{
+    await loadAllData();
+    if(loginRole==='admin'){
+      if(u==='admin'&&p===S.adminPass){
+        CU={type:'admin'};
+        try{localStorage.setItem('jalna_session',JSON.stringify(CU));}catch(e){}
+        document.getElementById('login-screen').style.display='none';
+        document.getElementById('admin-app').classList.add('active');
+        initAdminApp();
+      }else notif('Wrong admin credentials!','e');
+    }else{
+      const w=S.workers.find(x=>x.id===u&&x.password===p);
+      if(w){
+        CU={type:'worker',id:w.id,name:w.name};
+        try{localStorage.setItem('jalna_session',JSON.stringify(CU));}catch(e){}
+        document.getElementById('login-screen').style.display='none';
+        document.getElementById('worker-app').classList.add('active');
+        initWorkerApp();
+      }else notif('Wrong worker credentials!','e');
+    }
+  }catch(e){notif('Connection error. Check internet.','e');}
+}
+
+function doLogout(){
+  CU=null;
+  try{localStorage.removeItem('jalna_session');}catch(e){}
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('admin-app').classList.remove('active');
+  document.getElementById('worker-app').classList.remove('active');
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+async function restoreSession(){
+  try{
+    const saved=localStorage.getItem('jalna_session');
+    if(!saved){showLoading(false);document.getElementById('login-screen').style.display='flex';return;}
+    const sess=JSON.parse(saved);
+    await loadAllData();
+    if(sess.type==='admin'){
+      CU=sess;
+      showLoading(false);
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('admin-app').classList.add('active');
+      initAdminApp();
+    }else if(sess.type==='worker'){
+      const w=S.workers.find(x=>x.id===sess.id);
+      if(!w){showLoading(false);localStorage.removeItem('jalna_session');document.getElementById('login-screen').style.display='flex';return;}
+      CU={type:'worker',id:w.id,name:w.name};
+      showLoading(false);
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('worker-app').classList.add('active');
+      initWorkerApp();
+    }
+  }catch(e){
+    showLoading(false);
+    localStorage.removeItem('jalna_session');
+    document.getElementById('login-screen').style.display='flex';
+  }
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function adminNav(pid,btn){
+  document.querySelectorAll('#admin-app .page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#admin-app .nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(pid).classList.add('active');btn.classList.add('active');window.scrollTo(0,0);
+  if(pid==='a-dashboard')renderAdminDash();
+  if(pid==='a-assign'){populateSel('assign-worker');renderAssignPapers();}
+  if(pid==='a-payments'){populateSel('pay-worker');renderPayHistory();}
+  if(pid==='a-messages'){populateSel('msg-worker-sel');}
+  if(pid==='a-settings'){renderSettingsWorkers();renderSettingsPapers();}
+}
+
+function workerNav(pid,btn){
+  document.querySelectorAll('#worker-app .page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#worker-app .nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(pid).classList.add('active');btn.classList.add('active');window.scrollTo(0,0);
+  if(pid==='w-account')renderWorkerAccount();
+  if(pid==='w-messages')listenWorkerChat();
+}
+
+// ── ADMIN INIT ────────────────────────────────────────────────────────────────
+function initAdminApp(){
+  initSel('a-dash-month','a-dash-year',renderAdminDash);
+  initSel('assign-month','assign-year',renderAssignPapers);
+  initSel('inv-month','inv-year');
+  populateSel('assign-worker');populateSel('pay-worker');populateSel('msg-worker-sel');populateSel('inv-worker');
+  document.getElementById('pay-date').value=NOW.toISOString().split('T')[0];
+  document.getElementById('a-wbadge').textContent=S.workers.length+' Workers';
+  renderAdminDash();renderSettingsWorkers();renderSettingsPapers();
+}
+
+// ── ADMIN DASHBOARD ───────────────────────────────────────────────────────────
+function renderAdminDash(){
+  const m=+document.getElementById('a-dash-month').value;
+  const y=+document.getElementById('a-dash-year').value;
+  document.getElementById('a-dash-sub').textContent=`${MONTHS[m]} ${y}`;
+  let tr=0,tc=0,td=0,tp=0;
+  const rows=S.workers.map(w=>{
+    const{revenue,commission,deposit}=calcMonth(w.id,m,y);
+    const{pending}=calcAllTime(w.id);
+    tr+=revenue;tc+=commission;td+=deposit;tp+=pending;
+    return{w,revenue,commission,deposit,pending};
+  });
+  document.getElementById('a-s-rev').textContent=fmt(tr);
+  document.getElementById('a-s-comm').textContent=fmt(tc);
+  document.getElementById('a-s-dep').textContent=fmt(td);
+  document.getElementById('a-s-pend').textContent=fmt(tp);
+  document.getElementById('a-wbadge').textContent=S.workers.length+' Workers';
+  const list=document.getElementById('a-worker-list');
+  const active=rows.filter(r=>r.revenue>0||r.pending>0);
+  if(!active.length){list.innerHTML=`<div class="empty">No data for this month.</div>`;return;}
+  list.innerHTML=active.map(r=>`
+    <div class="w-item">
+      <div class="w-av">${r.w.name[0]}</div>
+      <div><div class="w-name">${r.w.name}</div><div class="w-id">${r.w.id} · This month: ${fmt(r.deposit)}</div></div>
+      <div class="w-pend"><div class="w-pamt">${fmt(r.pending)}</div><div class="w-plbl">Pending</div></div>
+    </div>`).join('');
+}
+
+// ── ASSIGNMENTS ───────────────────────────────────────────────────────────────
+function renderAssignPapers(){
+  const wid=document.getElementById('assign-worker').value;
+  const m=+document.getElementById('assign-month').value;
+  const y=+document.getElementById('assign-year').value;
+  const c=document.getElementById('assign-papers-container');
+  if(!wid){c.innerHTML='';return;}
+  if(!S.newspapers.length){c.innerHTML=`<div class="card"><div class="empty">No newspapers in Settings yet.</div></div>`;return;}
+  c.innerHTML=`<div class="card"><div class="card-title">Papers for ${MONTHS[m]} ${y}</div>`+
+    S.newspapers.map(p=>{
+      const a=getAssign(wid,p.id,m,y);
+      const hist=a?[...a.qtyHistory].sort((x,z)=>x.fromDay-z.fromDay):[];
+      const curQty=hist.length?hist[hist.length-1].qty:0;
+      const histHtml=hist.length>1?'<div class="pa-hist">'+hist.map(h=>`Day ${h.fromDay}: ${h.qty}`).join(' → ')+'</div>':'';
+      return`<div class="pa-row">
+        <div>
+          <div class="pa-name">${p.name}</div>
+          <div class="pa-meta">₹${p.price}/copy · ${p.commPct}% comm</div>
+          ${histHtml}
+        </div>
+        <div class="pa-right">
+          <div class="pa-qty-val">${curQty||'—'}</div>
+          <div class="pa-qty-sub">copies/day</div>
+          <button class="btn-sm" style="margin-top:5px;font-size:11px" onclick="openModal('${wid}',${p.id},${m},${y})">${curQty?'Edit':'Set'}</button>
+        </div>
+      </div>`;
+    }).join('')+'</div>';
+}
+
+function openModal(wid,pid,m,y){
+  MC={wid,pid,m,y};
+  const a=getAssign(wid,pid,m,y);
+  const p=S.newspapers.find(x=>x.id===pid);
+  const isEdit=a&&a.qtyHistory.length>0;
+  document.getElementById('modal-title').textContent=`${isEdit?'Edit':'Set'} Qty — ${p.name}`;
+  document.getElementById('modal-qty').value='';
+  const fdr=document.getElementById('modal-fd-row');
+  if(isEdit){fdr.style.display='block';document.getElementById('modal-fromday').value=NOW.getDate();}
+  else{fdr.style.display='none';document.getElementById('modal-fromday').value=1;}
+  document.getElementById('assign-modal').classList.add('show');
+  setTimeout(()=>document.getElementById('modal-qty').focus(),100);
+}
+
+function closeModal(){document.getElementById('assign-modal').classList.remove('show');MC=null;}
+
+async function saveAssignment(){
+  const qty=+document.getElementById('modal-qty').value;
+  if(!qty||qty<0)return notif('Enter a valid quantity','e');
+  const{wid,pid,m,y}=MC;
+  const fdr=document.getElementById('modal-fd-row');
+  let fromDay=1;
+  if(fdr.style.display!=='none'){
+    fromDay=+document.getElementById('modal-fromday').value;
+    if(!fromDay||fromDay<1||fromDay>31)return notif('Enter valid day (1–31)','e');
+  }
+  let a=getAssign(wid,pid,m,y);
+  const docId=wid+'_'+String(pid)+'_'+m+'_'+y;
+  if(!a){a={workerId:wid,paperId:String(pid),month:m,year:y,qtyHistory:[]};S.assignments.push(a);}
+  a.qtyHistory=a.qtyHistory.filter(h=>h.fromDay<fromDay);
+  a.qtyHistory.push({qty,fromDay});
+  await fsSet('assignments',docId,{workerId:wid,paperId:String(pid),month:m,year:y,qtyHistory:a.qtyHistory});
+  closeModal();notif('Saved!');renderAssignPapers();
+}
+
+// ── PAYMENTS ──────────────────────────────────────────────────────────────────
+async function addPayment(){
+  const wid=document.getElementById('pay-worker').value;
+  const amount=+document.getElementById('pay-amount').value;
+  const date=document.getElementById('pay-date').value;
+  const note=document.getElementById('pay-note').value.trim();
+  if(!wid)return notif('Select a worker','e');
+  if(!amount||amount<=0)return notif('Enter valid amount','e');
+  if(!date)return notif('Select a date','e');
+  const id=Date.now().toString();
+  const p={id,workerId:wid,amount,date,note};
+  await fsSet('payments',id,p);
+  S.payments.push(p);
+  document.getElementById('pay-amount').value='';document.getElementById('pay-note').value='';
+  notif('Payment recorded!');renderPayHistory();
+}
+
+function renderPayHistory(){
+  const tb=document.getElementById('pay-history');
+  const sorted=[...S.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!sorted.length){tb.innerHTML=`<tr><td colspan="4"><div class="empty">No payments yet.</div></td></tr>`;return;}
+  tb.innerHTML=sorted.map(p=>{
+    const w=S.workers.find(x=>x.id===p.workerId);
+    return`<tr><td style="color:var(--muted)">${p.date}</td><td style="font-weight:600">${w?.name||'—'}</td><td style="color:var(--green);font-weight:700">${fmt(p.amount)}</td><td style="color:var(--muted);font-size:11px">${p.note||'—'}</td></tr>`;
+  }).join('');
+}
+
+// ── MESSAGES (ADMIN) ──────────────────────────────────────────────────────────
+function listenAdminChat(){
+  const wid=document.getElementById('msg-worker-sel').value;
+  const wrap=document.getElementById('admin-chat-wrap');
+  if(chatUnsub){chatUnsub();chatUnsub=null;}
+  if(!wid){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  chatUnsub=db.collection('messages').where('workerId','==',wid).orderBy('createdAt','asc')
+    .onSnapshot(snap=>{
+      const msgs=snap.docs.map(d=>d.data());
+      renderChatMsgs(msgs,'admin-chat-msgs',true);
+      snap.docs.forEach(d=>{if(!d.data().readByAdmin)d.ref.update({readByAdmin:true});});
+    },err=>console.log('chat err',err));
+}
+
+function renderChatMsgs(msgs,elId,isAdmin){
+  const c=document.getElementById(elId);
+  if(!c)return;
+  if(!msgs.length){c.innerHTML='<div style="text-align:center;color:var(--muted);font-size:12px;margin:auto">No messages yet.</div>';return;}
+  c.innerHTML=msgs.map(m=>`<div>
+    <div class="msg-bubble ${m.fromAdmin?'msg-admin':'msg-worker'}">${m.text}</div>
+    <div class="msg-time" style="${m.fromAdmin?'text-align:right':''}">${m.ts||''}</div>
+  </div>`).join('');
+  c.scrollTop=c.scrollHeight;
+}
+
+function nowTs(){
+  const d=new Date();
+  return d.getDate()+' '+(d.toLocaleString('default',{month:'short'}))+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+}
+
+async function sendAdminMsg(){
+  const wid=document.getElementById('msg-worker-sel').value;
+  const inp=document.getElementById('admin-msg-in');
+  const text=inp.value.trim();if(!wid||!text)return;
+  const id=Date.now().toString();
+  await fsSet('messages',id,{workerId:wid,fromAdmin:true,text,ts:nowTs(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),readByWorker:false,readByAdmin:true});
+  inp.value='';
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+async function addWorker(){
+  const id=document.getElementById('sw-id').value.trim();
+  const name=document.getElementById('sw-name').value.trim();
+  const pass=document.getElementById('sw-pass').value.trim();
+  if(!id||!name||!pass)return notif('Fill all fields','e');
+  if(S.workers.find(w=>w.id===id))return notif('Worker ID already exists!','e');
+  const w={id,name,password:pass};
+  await fsSet('workers',id,w);
+  S.workers.push(w);
+  ['sw-id','sw-name','sw-pass'].forEach(x=>document.getElementById(x).value='');
+  notif('Worker added!');renderSettingsWorkers();
+  document.getElementById('a-wbadge').textContent=S.workers.length+' Workers';
+  ['assign-worker','pay-worker','msg-worker-sel','inv-worker'].forEach(x=>populateSel(x));
+}
+
+async function removeWorker(id){
+  if(!confirm('Remove this worker?'))return;
+  await fsDel('workers',id);
+  S.workers=S.workers.filter(w=>w.id!==id);
+  renderSettingsWorkers();
+  document.getElementById('a-wbadge').textContent=S.workers.length+' Workers';
+  ['assign-worker','pay-worker','msg-worker-sel','inv-worker'].forEach(x=>populateSel(x));
+}
+
+function renderSettingsWorkers(){
+  const c=document.getElementById('settings-workers');
+  if(!S.workers.length){c.innerHTML=`<div class="empty">No workers added yet.</div>`;return;}
+  c.innerHTML=S.workers.map(w=>`
+    <div class="w-item">
+      <div class="w-av" style="width:34px;height:34px;font-size:14px">${w.name[0]}</div>
+      <div><div class="w-name">${w.name}</div><div class="w-id">${w.id} · pwd: ${w.password}</div></div>
+      <button class="btn-danger" style="margin-left:auto" onclick="removeWorker('${w.id}')">Remove</button>
+    </div>`).join('');
+}
+
+async function addNewspaper(){
+  const name=document.getElementById('sp-name').value.trim();
+  const price=+document.getElementById('sp-price').value;
+  const commPct=+document.getElementById('sp-comm').value;
+  if(!name||!price||!commPct)return notif('Fill all fields','e');
+  const id=Date.now().toString();
+  const p={id,name,price,commPct};
+  await fsSet('newspapers',id,p);
+  S.newspapers.push(p);
+  ['sp-name','sp-price','sp-comm'].forEach(x=>document.getElementById(x).value='');
+  notif('Newspaper added!');renderSettingsPapers();
+}
+
+async function removePaper(id){
+  if(!confirm('Remove this newspaper?'))return;
+  await fsDel('newspapers',id);
+  S.newspapers=S.newspapers.filter(p=>(p.id||p._id)!==String(id));renderSettingsPapers();
+}
+
+function renderSettingsPapers(){
+  const c=document.getElementById('settings-papers');
+  if(!S.newspapers.length){c.innerHTML=`<div class="empty">No newspapers added yet.</div>`;return;}
+  c.innerHTML=S.newspapers.map(p=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--surface2)">
+      <div><div style="font-weight:700;font-size:13px">${p.name}</div><div style="font-size:11px;color:var(--muted)">₹${p.price}/copy · ${p.commPct}% commission</div></div>
+      <button class="btn-danger" style="margin-left:auto" onclick="removePaper(${p.id})">Remove</button>
+    </div>`).join('');
+}
+
+async function changeAdminPass(){
+  const np=document.getElementById('new-admin-pass').value.trim();
+  if(!np||np.length<4)return notif('Password too short','e');
+  await fsSet('settings','admin',{password:np});
+  S.adminPass=np;
+  document.getElementById('new-admin-pass').value='';notif('Password updated!');
+}
+
+// ── PDF INVOICE ───────────────────────────────────────────────────────────────
+// Safe ASCII-only number formatter for jsPDF (avoids Unicode issues on Android)
+function pdfNum(n){
+  const s=Math.round(n).toString();
+  let result='';
+  for(let i=0;i<s.length;i++){
+    if(i>0&&(s.length-i)%3===0&&s[0]!=='-')result+=',';
+    result+=s[i];
+  }
+  return 'Rs.'+result;
+}
+function pdfDate(){
+  const d=new Date();
+  return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+}
+
+function generateInvoice(){
+  const wid=document.getElementById('inv-worker').value;
+  const m=+document.getElementById('inv-month').value;
+  const y=+document.getElementById('inv-year').value;
+  if(!wid)return notif('Select a worker','e');
+  const worker=S.workers.find(w=>w.id===wid);
+  const{revenue,commission,deposit,papers}=calcMonth(wid,m,y);
+  const{totalOwed,totalPaid,pending}=calcAllTime(wid);
+  const prevOwed=totalOwed-deposit;
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const pw=doc.internal.pageSize.getWidth();
+  let y2=0;
+  // Header band
+  doc.setFillColor(10,15,30);doc.rect(0,0,pw,42,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(18);doc.setFont('helvetica','bold');
+  y2=16;doc.text('JALNA NEWSPAPER AGENCY',pw/2,y2,{align:'center'});
+  y2+=6;doc.setFontSize(10);doc.setFont('helvetica','normal');
+  doc.text('Gunjan Shah  |  Commission Invoice',pw/2,y2,{align:'center'});
+  y2+=8;doc.setFontSize(9);doc.setTextColor(100,150,220);
+  const hdr='Worker: '+worker.name+' ('+worker.id+')  |  Period: '+MONTHS[m]+' '+y+'  |  Date: '+pdfDate();
+  doc.text(hdr,pw/2,y2,{align:'center'});
+  y2=52;
+  // Column X positions
+  const C={name:15,copies:90,price:115,revenue:138,comm:163,commission:178};
+  // Newspaper table
+  doc.setTextColor(20,20,20);doc.setFontSize(11);doc.setFont('helvetica','bold');
+  doc.text('Newspaper Distribution Breakdown',15,y2);y2+=6;
+  // Table header row
+  doc.setFillColor(30,45,90);doc.rect(15,y2,pw-30,8,'F');
+  doc.setFontSize(7.5);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');
+  doc.text('Newspaper',C.name+2,y2+5.5);
+  doc.text('Copies',C.copies,y2+5.5);
+  doc.text('Price',C.price,y2+5.5);
+  doc.text('Revenue',C.revenue,y2+5.5);
+  doc.text('Comm%',C.comm,y2+5.5);
+  doc.text('Commission',C.commission,y2+5.5);
+  y2+=9;
+  doc.setFont('helvetica','normal');doc.setTextColor(30,30,30);
+  if(!papers.length){doc.setFontSize(9);doc.text('No assignments for this month.',17,y2);y2+=8;}
+  papers.forEach((bp,i)=>{
+    // Alternating row background
+    if(i%2===0){doc.setFillColor(240,244,255);}else{doc.setFillColor(250,251,255);}
+    doc.rect(15,y2-4.5,pw-30,8,'F');
+    // Left border accent
+    doc.setFillColor(59,130,246);doc.rect(15,y2-4.5,2,8,'F');
+    doc.setFontSize(8);doc.setTextColor(20,20,20);
+    // Truncate long newspaper names
+    const name=String(bp.paper.name).length>22?String(bp.paper.name).substring(0,20)+'..':String(bp.paper.name);
+    doc.text(name,C.name+4,y2);
+    doc.setTextColor(40,40,120);doc.text(String(bp.copies),C.copies,y2);
+    doc.setTextColor(60,60,60);doc.text('Rs.'+String(bp.paper.price),C.price,y2);
+    doc.setTextColor(30,80,180);doc.text(pdfNum(bp.revenue),C.revenue,y2);
+    doc.setTextColor(160,100,0);doc.text(String(bp.paper.commPct)+'%',C.comm,y2);
+    doc.setTextColor(180,60,0);doc.text(pdfNum(bp.commission),C.commission,y2);
+    y2+=8;
+  });
+  // Bottom border of table
+  doc.setDrawColor(30,45,90);doc.setLineWidth(0.5);doc.line(15,y2-1,pw-15,y2-1);doc.setLineWidth(0.2);
+  y2+=4;
+  doc.setDrawColor(200,200,200);doc.line(15,y2,pw-15,y2);y2+=6;
+  // Monthly summary
+  const drawRow=(lbl,val,rgb)=>{
+    doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);doc.text(String(lbl),17,y2);
+    doc.setFont('helvetica','bold');doc.setTextColor(...rgb);doc.text(String(val),pw-17,y2,{align:'right'});y2+=7;
+  };
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(20,20,20);doc.text('Monthly Summary',15,y2);y2+=7;
+  drawRow('Total Revenue ('+MONTHS[m]+' '+y+'):',pdfNum(revenue),[59,130,246]);
+  drawRow('Commission Earned by Worker:',pdfNum(commission),[245,158,11]);
+  drawRow('Amount Payable to Agency (This Month):',pdfNum(deposit),[16,185,129]);
+  y2+=2;doc.setDrawColor(200,200,200);doc.line(15,y2,pw-15,y2);y2+=6;
+  // Balance section
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(20,20,20);doc.text('Outstanding Balance',15,y2);y2+=7;
+  drawRow('Previous Balance (Before '+MONTHS[m]+'):',pdfNum(prevOwed),[100,100,100]);
+  drawRow('This Month Payable:',pdfNum(deposit),[59,130,246]);
+  drawRow('Total Payments Received (All Time):','- '+pdfNum(totalPaid),[16,185,129]);
+  y2+=3;
+  // Grand total box
+  doc.setFillColor(255,240,240);doc.rect(15,y2,pw-30,12,'F');
+  doc.setFillColor(239,68,68);doc.rect(15,y2,4,12,'F');
+  doc.setFontSize(12);doc.setFont('helvetica','bold');
+  doc.setTextColor(50,10,10);doc.text('TOTAL OUTSTANDING:',21,y2+8);
+  doc.setTextColor(180,0,0);doc.text(pdfNum(pending),pw-17,y2+8,{align:'right'});
+  y2+=18;
+  // Payment history
+  const payments=S.payments.filter(p=>p.workerId===wid).sort((a,b)=>a.date.localeCompare(b.date));
+  if(payments.length){
+    doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(20,20,20);doc.text('Payment History',15,y2);y2+=6;
+    payments.forEach(p=>{
+      doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(80,80,80);
+      doc.text(String(p.date),17,y2);
+      doc.text(pdfNum(p.amount),80,y2);
+      doc.text(String(p.note||''),110,y2);
+      y2+=6;
+    });
+  }
+  y2+=6;
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(160,160,160);
+  doc.text('Generated by Jalna Newspaper Agency ERP  |  Gunjan Shah',pw/2,y2,{align:'center'});
+  doc.save('Invoice_'+worker.name+'_'+MONTHS[m]+'_'+y+'.pdf');
+  notif('Invoice downloaded!');
+}
+
+// ── WORKER APP ────────────────────────────────────────────────────────────────
+function initWorkerApp(){
+  const w=S.workers.find(x=>x.id===CU.id);
+  document.getElementById('w-header-sub').textContent=w.name;
+  document.getElementById('w-acc-title').textContent=`Hi, ${w.name.split(' ')[0]} 👋`;
+  initSel('w-month','w-year',renderWorkerAccount);
+  renderWorkerAccount();updateWorkerMsgBadge();
+}
+
+function renderWorkerAccount(){
+  const wid=CU.id;
+  const m=+document.getElementById('w-month').value;
+  const y=+document.getElementById('w-year').value;
+  const{revenue,commission,deposit,papers}=calcMonth(wid,m,y);
+  const{totalOwed,totalPaid,pending}=calcAllTime(wid);
+  document.getElementById('w-pending-amt').textContent=fmt(pending);
+  document.getElementById('w-pending-sub').textContent=`Total owed: ${fmt(totalOwed)}  ·  Total paid: ${fmt(totalPaid)}`;
+  document.getElementById('w-s-rev').textContent=fmt(revenue);
+  document.getElementById('w-s-comm').textContent=fmt(commission);
+  document.getElementById('w-s-paid').textContent=fmt(totalPaid);
+  document.getElementById('w-s-dep').textContent=fmt(deposit);
+  const pb=document.getElementById('w-paper-bd');
+  if(!papers.length){pb.innerHTML=`<div class="empty">No assignments for this month.<br>Contact admin.</div>`;}
+  else pb.innerHTML=`<div class="tw"><table><thead><tr><th>Newspaper</th><th>Copies</th><th>Revenue</th><th>Commission</th><th>To Deposit</th></tr></thead><tbody>${
+    papers.map(b=>`<tr>
+      <td style="font-weight:600">${b.paper.name}</td>
+      <td>${fmtN(b.copies)}</td>
+      <td style="color:var(--blue)">${fmt(b.revenue)}</td>
+      <td style="color:var(--amber)">${fmt(b.commission)}</td>
+      <td style="color:var(--red);font-weight:700">${fmt(b.deposit)}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+  const ph=document.getElementById('w-pay-hist');
+  const payments=S.payments.filter(p=>p.workerId===wid).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!payments.length)ph.innerHTML=`<div class="empty">No payments recorded yet.</div>`;
+  else ph.innerHTML=`<div class="tw"><table><thead><tr><th>Date</th><th>Amount</th><th>Note</th></tr></thead><tbody>${
+    payments.map(p=>`<tr><td style="color:var(--muted)">${p.date}</td><td style="color:var(--green);font-weight:700">${fmt(p.amount)}</td><td style="color:var(--muted);font-size:11px">${p.note||'—'}</td></tr>`).join('')
+  }</tbody></table></div>`;
+}
+
+function listenWorkerChat(){
+  if(chatUnsub){chatUnsub();chatUnsub=null;}
+  const wid=CU.id;
+  chatUnsub=db.collection('messages').where('workerId','==',wid).orderBy('createdAt','asc')
+    .onSnapshot(snap=>{
+      const msgs=snap.docs.map(d=>d.data());
+      renderChatMsgs(msgs,'worker-chat-msgs',false);
+      snap.docs.forEach(d=>{if(!d.data().readByWorker&&d.data().fromAdmin)d.ref.update({readByWorker:true});});
+      const unread=msgs.filter(m=>m.fromAdmin&&!m.readByWorker).length;
+      document.getElementById('w-msg-nl').textContent=unread>0?'Messages ('+unread+')':'Messages';
+    },err=>console.log('worker chat err',err));
+}
+
+async function sendWorkerMsg(){
+  const inp=document.getElementById('worker-msg-in');
+  const text=inp.value.trim();if(!text)return;
+  const id=Date.now().toString();
+  await fsSet('messages',id,{workerId:CU.id,fromAdmin:false,text,ts:nowTs(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),readByWorker:true,readByAdmin:false});
+  inp.value='';
+}
+
+function updateWorkerMsgBadge(){
+  if(CU?.type!=='worker')return;
+  const unread=S.messages.filter(m=>m.workerId===CU.id&&m.fromAdmin&&!m.readByWorker).length;
+  document.getElementById('w-msg-nl').textContent=unread>0?`Messages (${unread})`:'Messages';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=src;
+    s.onload=resolve;
+    s.onerror=()=>reject(new Error('Failed to load: '+src));
+    document.head.appendChild(s);
+  });
+}
+(async()=>{
+  try{
+    document.getElementById('loading-txt').textContent='Loading Firebase...';
+    await loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js');
+    firebase.initializeApp(firebaseConfig);
+    db=firebase.firestore();
+    restoreSession();
+  }catch(e){
+    document.getElementById('loading-txt').textContent='Failed to load Firebase. Check internet.';
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
